@@ -16,76 +16,40 @@ jobs:
           mkdir -p app/src/main/java/com/lessons/schedule app/src/main/res/drawable app/src/main/res/layout app/src/main/res/xml
 
           cat <<'EOF' > settings.gradle
-          pluginManagement {
-            repositories {
-              google()
-              mavenCentral()
-              gradlePluginPortal()
-            }
-          }
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement {
             repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-            repositories {
-              google()
-              mavenCentral()
-            }
+            repositories { google(); mavenCentral() }
           }
           rootProject.name = "LessonSchedule"
           include ':app'
           EOF
 
           cat <<'EOF' > build.gradle
-          plugins {
-            id 'com.android.application' version '8.7.3' apply false
-          }
+          plugins { id 'com.android.application' version '8.7.3' apply false }
           EOF
 
           cat <<'EOF' > app/build.gradle
-          plugins {
-            id 'com.android.application'
-          }
+          plugins { id 'com.android.application' }
           android {
             namespace 'com.lessons.schedule'
             compileSdk 35
-            defaultConfig {
-              applicationId "com.lessons.schedule"
-              minSdk 24
-              targetSdk 35
-              versionCode 1
-              versionName "1.0"
-            }
-            buildTypes {
-              release {
-                minifyEnabled false
-              }
-            }
-            compileOptions {
-              sourceCompatibility JavaVersion.VERSION_17
-              targetCompatibility JavaVersion.VERSION_17
-            }
+            defaultConfig { applicationId "com.lessons.schedule"; minSdk 24; targetSdk 35; versionCode 1; versionName "1.0" }
+            buildTypes { release { minifyEnabled false } }
+            compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
           }
           EOF
 
           cat <<'EOF' > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-            <application
-              android:allowBackup="true"
-              android:icon="@drawable/ic_app"
-              android:label="Расписание"
-              android:theme="@android:style/Theme.Material.NoActionBar">
+            <application android:allowBackup="true" android:icon="@drawable/ic_app" android:label="Расписание" android:theme="@android:style/Theme.Material.NoActionBar">
               <activity android:name=".MainActivity" android:exported="true">
-                <intent-filter>
-                  <action android:name="android.intent.action.MAIN" />
-                  <category android:name="android.intent.category.LAUNCHER" />
-                </intent-filter>
+                <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
               </activity>
               <receiver android:name=".ScheduleWidgetProvider" android:exported="true">
-                <intent-filter>
-                  <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                  <action android:name="com.lessons.schedule.ACTION_REFRESH" />
-                </intent-filter>
-                <meta-data android:name="android.appwidget.provider" android:resource="@xml/schedule_widget_info" />
+                <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/><action android:name="com.lessons.schedule.ACTION_REFRESH"/></intent-filter>
+                <meta-data android:name="android.appwidget.provider" android:resource="@xml/schedule_widget_info"/>
               </receiver>
             </application>
           </manifest>
@@ -93,274 +57,429 @@ jobs:
 
           cat <<'EOF' > app/src/main/res/drawable/ic_app.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <vector xmlns:android="http://schemas.android.com/apk/res/android"
-            android:width="108dp" android:height="108dp"
-            android:viewportWidth="24" android:viewportHeight="24">
-            <path android:fillColor="#12141C" android:pathData="M12,2A10,10 0 1,0 22,12A10,10 0 0,0 12,2Z" />
-            <path android:fillColor="#FFFFFF" android:pathData="M12.5,7H11v6l5.25,3.15l0.75,-1.23l-4.5,-2.67Z" />
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="24" android:viewportHeight="24">
+            <path android:fillColor="#12141C" android:pathData="M12,2A10,10 0 1,0 22,12A10,10 0 0,0 12,2Z"/>
+            <path android:fillColor="#FFFFFF" android:pathData="M12.5,7H11v6l5.25,3.15l0.75,-1.23l-4.5,-2.67Z"/>
           </vector>
           EOF
 
           cat <<'EOF' > app/src/main/res/drawable/widget_bg.xml
           <?xml version="1.0" encoding="utf-8"?>
           <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-            <item>
-              <shape android:shape="rectangle">
-                <gradient android:angle="315" android:startColor="#80FFFFFF" android:centerColor="#26FFFFFF" android:endColor="#4DFFFFFF" />
-                <corners android:radius="26dp" />
-              </shape>
-            </item>
-            <item android:left="1.5dp" android:top="1.5dp" android:right="1dp" android:bottom="1dp">
-              <shape android:shape="rectangle">
-                <solid android:color="#FF12141C" />
-                <corners android:radius="24.5dp" />
-              </shape>
-            </item>
+            <item><shape android:shape="rectangle"><gradient android:angle="315" android:startColor="#80FFFFFF" android:centerColor="#26FFFFFF" android:endColor="#4DFFFFFF"/><corners android:radius="26dp"/></shape></item>
+            <item android:left="1.5dp" android:top="1.5dp" android:right="1dp" android:bottom="1dp"><shape android:shape="rectangle"><solid android:color="#FF12141C"/><corners android:radius="24.5dp"/></shape></item>
           </layer-list>
           EOF
 
           cat <<'EOF' > app/src/main/res/drawable/widget_glass_card.xml
           <?xml version="1.0" encoding="utf-8"?>
           <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-            <item>
-              <shape android:shape="rectangle">
-                <gradient android:angle="315" android:startColor="#55FFFFFF" android:centerColor="#1CFFFFFF" android:endColor="#38FFFFFF" />
-                <corners android:radius="18dp" />
-              </shape>
-            </item>
-            <item android:left="1dp" android:top="1dp" android:right="1dp" android:bottom="1dp">
-              <shape android:shape="rectangle">
-                <solid android:color="#FF181B26" />
-                <corners android:radius="17dp" />
-              </shape>
-            </item>
+            <item><shape android:shape="rectangle"><gradient android:angle="315" android:startColor="#55FFFFFF" android:centerColor="#1CFFFFFF" android:endColor="#38FFFFFF"/><corners android:radius="18dp"/></shape></item>
+            <item android:left="1dp" android:top="1dp" android:right="1dp" android:bottom="1dp"><shape android:shape="rectangle"><solid android:color="#FF181B26"/><corners android:radius="17dp"/></shape></item>
           </layer-list>
           EOF
 
           cat <<'EOF' > app/src/main/res/drawable/widget_icon_bg.xml
           <?xml version="1.0" encoding="utf-8"?>
           <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-            <item>
-              <shape android:shape="rectangle">
-                <gradient android:angle="315" android:startColor="#66FFFFFF" android:centerColor="#20FFFFFF" android:endColor="#40FFFFFF" />
-                <corners android:radius="14dp" />
-              </shape>
-            </item>
-            <item android:left="1dp" android:top="1dp" android:right="1dp" android:bottom="1dp">
-              <shape android:shape="rectangle">
-                <solid android:color="#FF1F2330" />
-                <corners android:radius="13dp" />
-              </shape>
-            </item>
+            <item><shape android:shape="rectangle"><gradient android:angle="315" android:startColor="#66FFFFFF" android:centerColor="#20FFFFFF" android:endColor="#40FFFFFF"/><corners android:radius="14dp"/></shape></item>
+            <item android:left="1dp" android:top="1dp" android:right="1dp" android:bottom="1dp"><shape android:shape="rectangle"><solid android:color="#FF1F2330"/><corners android:radius="13dp"/></shape></item>
           </layer-list>
           EOF
 
           cat <<'EOF' > app/src/main/res/drawable/widget_pill_bg.xml
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-            <solid android:color="#FF232838" />
-            <corners android:radius="10dp" />
-            <stroke android:width="1dp" android:color="#40FFFFFF" />
+            <solid android:color="#FF232838"/><corners android:radius="10dp"/><stroke android:width="1dp" android:color="#40FFFFFF"/>
           </shape>
           EOF
 
           cat <<'EOF' > app/src/main/res/drawable/widget_row_focus.xml
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-            <solid android:color="#FF2B3144" />
-            <corners android:radius="7dp" />
-            <stroke android:width="1dp" android:color="#40FFFFFF" />
+            <solid android:color="#FF2B3144"/><corners android:radius="7dp"/><stroke android:width="1dp" android:color="#40FFFFFF"/>
           </shape>
           EOF
 
           cat <<'EOF' > app/src/main/res/drawable/dot_active.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-            <solid android:color="#FFFFFFFF" />
-          </shape>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval"><solid android:color="#FFFFFFFF"/></shape>
           EOF
 
           cat <<'EOF' > app/src/main/res/drawable/dot_inactive.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-            <solid android:color="#47FFFFFF" />
-          </shape>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval"><solid android:color="#47FFFFFF"/></shape>
           EOF
 
           cat <<'EOF' > app/src/main/res/xml/schedule_widget_info.xml
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-            android:initialLayout="@layout/widget_schedule"
-            android:minWidth="270dp"
-            android:minHeight="155dp"
-            android:minResizeWidth="220dp"
-            android:minResizeHeight="135dp"
-            android:resizeMode="horizontal|vertical"
-            android:targetCellWidth="4"
-            android:targetCellHeight="3"
-            android:updatePeriodMillis="1800000"
-            android:widgetCategory="home_screen" />
+            android:initialLayout="@layout/widget_schedule" android:minWidth="270dp" android:minHeight="155dp"
+            android:minResizeWidth="220dp" android:minResizeHeight="135dp" android:resizeMode="horizontal|vertical"
+            android:targetCellWidth="4" android:targetCellHeight="3" android:updatePeriodMillis="1800000" android:widgetCategory="home_screen"/>
           EOF
 
           cat <<'EOF' > app/src/main/res/layout/widget_schedule.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-            android:id="@+id/widget_root"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@drawable/widget_bg"
-            android:orientation="horizontal"
-            android:padding="12dp">
-            <LinearLayout
-              android:layout_width="0dp"
-              android:layout_height="match_parent"
-              android:layout_weight="1.05"
-              android:orientation="vertical"
-              android:paddingEnd="10dp">
-              <TextView
-                android:id="@+id/status_label"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:includeFontPadding="false"
-                android:letterSpacing="0.06"
-                android:maxLines="1"
-                android:text="СЛЕДУЮЩИЙ УРОК"
-                android:textColor="#CCFFFFFF"
-                android:textSize="10sp"
-                android:textStyle="bold" />
-              <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-                <LinearLayout
-                  android:layout_width="42dp"
-                  android:layout_height="42dp"
-                  android:background="@drawable/widget_icon_bg"
-                  android:gravity="center">
-                  <TextView
-                    android:id="@+id/left_num"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:text="1"
-                    android:textColor="#FFFFFF"
-                    android:textSize="19sp"
-                    android:textStyle="bold" />
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg" android:orientation="horizontal" android:padding="12dp">
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.05" android:orientation="vertical" android:paddingEnd="10dp">
+              <TextView android:id="@+id/status_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:includeFontPadding="false" android:letterSpacing="0.06" android:maxLines="1" android:text="СЛЕДУЮЩИЙ УРОК" android:textColor="#CCFFFFFF" android:textSize="10sp" android:textStyle="bold"/>
+              <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal">
+                <LinearLayout android:layout_width="42dp" android:layout_height="42dp" android:background="@drawable/widget_icon_bg" android:gravity="center">
+                  <TextView android:id="@+id/left_num" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:text="1" android:textColor="#FFFFFF" android:textSize="19sp" android:textStyle="bold"/>
                 </LinearLayout>
-                <LinearLayout
-                  android:layout_width="0dp"
-                  android:layout_height="wrap_content"
-                  android:layout_weight="1"
-                  android:orientation="vertical"
-                  android:paddingStart="9dp">
-                  <TextView
-                    android:id="@+id/left_title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:text="1 урок"
-                    android:textColor="#FFFFFF"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-                  <TextView
-                    android:id="@+id/left_badge"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:background="@drawable/widget_pill_bg"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:paddingStart="7dp"
-                    android:paddingTop="2dp"
-                    android:paddingEnd="7dp"
-                    android:paddingBottom="2dp"
-                    android:text="13:05–13:45"
-                    android:textColor="#FFFFFF"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingStart="9dp">
+                  <TextView android:id="@+id/left_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:includeFontPadding="false" android:maxLines="1" android:text="1 урок" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold"/>
+                  <TextView android:id="@+id/left_badge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:background="@drawable/widget_pill_bg" android:includeFontPadding="false" android:maxLines="1" android:paddingStart="7dp" android:paddingTop="2dp" android:paddingEnd="7dp" android:paddingBottom="2dp" android:text="13:05–13:45" android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold"/>
                 </LinearLayout>
               </LinearLayout>
-              <TextView
-                android:id="@+id/left_big_time"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:text="13:05"
-                android:textColor="#FFFFFF"
-                android:textSize="28sp"
-                android:textStyle="bold" />
-              <TextView
-                android:id="@+id/left_sub"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:ellipsize="end"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:text="Сегодня"
-                android:textColor="#CCFFFFFF"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-              <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:gravity="bottom|center_vertical"
-                android:orientation="horizontal">
-                <ImageView android:id="@+id/dot_1" android:layout_width="6dp" android:layout_height="6dp" android:layout_marginEnd="4dp" android:src="@drawable/dot_active" />
-                <ImageView android:id="@+id/dot_2" android:layout_width="6dp" android:layout_height="6dp" android:layout_marginEnd="4dp" android:src="@drawable/dot_inactive" />
-                <ImageView android:id="@+id/dot_3" android:layout_width="6dp" android:layout_height="6dp" android:layout_marginEnd="4dp" android:src="@drawable/dot_inactive" />
-                <ImageView android:id="@+id/dot_4" android:layout_width="6dp" android:layout_height="6dp" android:layout_marginEnd="4dp" android:src="@drawable/dot_inactive" />
-                <ImageView android:id="@+id/dot_5" android:layout_width="6dp" android:layout_height="6dp" android:layout_marginEnd="4dp" android:src="@drawable/dot_inactive" />
-                <ImageView android:id="@+id/dot_6" android:layout_width="6dp" android:layout_height="6dp" android:layout_marginEnd="4dp" android:src="@drawable/dot_inactive" />
-                <ImageView android:id="@+id/dot_7" android:layout_width="6dp" android:layout_height="6dp" android:src="@drawable/dot_inactive" />
-                <TextView
-                  android:id="@+id/btn_refresh"
-                  android:layout_width="0dp"
-                  android:layout_height="wrap_content"
-                  android:layout_weight="1"
-                  android:gravity="end"
-                  android:includeFontPadding="false"
-                  android:paddingStart="6dp"
-                  android:text="↻"
-                  android:textColor="#B3FFFFFF"
-                  android:textSize="14sp"
-                  android:textStyle="bold" />
+              <TextView android:id="@+id/left_big_time" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:includeFontPadding="false" android:maxLines="1" android:text="13:05" android:textColor="#FFFFFF" android:textSize="28sp" android:textStyle="bold"/>
+              <TextView android:id="@+id/left_sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:includeFontPadding="false" android:maxLines="1" android:text="Сегодня" android:textColor="#CCFFFFFF" android:textSize="11sp" android:textStyle="bold"/>
+              <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="bottom|center_vertical" android:orientation="horizontal">
+                <ImageView android:id="@+id/dot_1" android:layout_width="6dp" android:layout_height="6dp" android:layout_marginEnd="4dp" android:src="@drawable/dot_active"/>
+                <ImageView android:id="@+id/dot_2" android:layout_width="6dp" android:layout_height="6dp" android:layout_marginEnd="4dp" android:src="@drawable/dot_inactive"/>
+                <ImageView android:id="@+id/dot_3" android:layout_width="6dp" android:layout_height="6dp" android:layout_marginEnd="4dp" android:src="@drawable/dot_inactive"/>
+                <ImageView android:id="@+id/dot_4" android:layout_width="6dp" android:layout_height="6dp" android:layout_marginEnd="4dp" android:src="@drawable/dot_inactive"/>
+                <ImageView android:id="@+id/dot_5" android:layout_width="6dp" android:layout_height="6dp" android:layout_marginEnd="4dp" android:src="@drawable/dot_inactive"/>
+                <ImageView android:id="@+id/dot_6" android:layout_width="6dp" android:layout_height="6dp" android:layout_marginEnd="4dp" android:src="@drawable/dot_inactive"/>
+                <ImageView android:id="@+id/dot_7" android:layout_width="6dp" android:layout_height="6dp" android:src="@drawable/dot_inactive"/>
+                <TextView android:id="@+id/btn_refresh" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:includeFontPadding="false" android:paddingStart="6dp" android:text="↻" android:textColor="#B3FFFFFF" android:textSize="14sp" android:textStyle="bold"/>
               </LinearLayout>
             </LinearLayout>
-            <LinearLayout
-              android:layout_width="0dp"
-              android:layout_height="match_parent"
-              android:layout_weight="1"
-              android:background="@drawable/widget_glass_card"
-              android:orientation="vertical"
-              android:paddingStart="9dp"
-              android:paddingTop="8dp"
-              android:paddingEnd="9dp"
-              android:paddingBottom="8dp">
-              <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
-                android:includeFontPadding="false"
-                android:letterSpacing="0.06"
-                android:text="РАСПИСАНИЕ"
-                android:textColor="#B3FFFFFF"
-                android:textSize="9sp"
-                android:textStyle="bold" />
-              <LinearLayout android:id="@+id/row_1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="5dp" android:paddingEnd="5dp">
-                <TextView android:id="@+id/num_1" android:layout_width="15dp" android:layout_height="wrap_content" android:includeFontPadding="false" android:text="1." android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold" />
-                <TextView android:id="@+id/time_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:text="13:05–13:45" android:textColor="#FFFFFF" android:textSize="10.5sp" />
-                <TextView android:id="@+id/subj_1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:gravity="end" android:includeFontPadding="false" android:maxLines="1" android:paddingStart="4dp" android:text="" android:textColor="#CCFFFFFF" android:textSize="9.5sp" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/widget_glass_card" android:orientation="vertical" android:paddingStart="9dp" android:paddingTop="8dp" android:paddingEnd="9dp" android:paddingBottom="8dp">
+              <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="4dp" android:includeFontPadding="false" android:letterSpacing="0.06" android:text="РАСПИСАНИЕ" android:textColor="#B3FFFFFF" android:textSize="9sp" android:textStyle="bold"/>
+          EOF
+          for i in 1 2 3 4 5 6 7; do
+          cat <<ROW >> app/src/main/res/layout/widget_schedule.xml
+              <LinearLayout android:id="@+id/row_$i" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="5dp" android:paddingEnd="5dp">
+                <TextView android:id="@+id/num_$i" android:layout_width="15dp" android:layout_height="wrap_content" android:includeFontPadding="false" android:text="$i." android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/time_$i" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:text="00:00" android:textColor="#FFFFFF" android:textSize="10.5sp"/>
+                <TextView android:id="@+id/subj_$i" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:gravity="end" android:includeFontPadding="false" android:maxLines="1" android:paddingStart="4dp" android:text="" android:textColor="#CCFFFFFF" android:textSize="9.5sp"/>
               </LinearLayout>
-              <LinearLayout android:id="@+id/row_2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="5dp" android:paddingEnd="5dp">
-                <TextView android:id="@+id/num_2" android:layout_width="15dp" android:layout_height="wrap_content" android:includeFontPadding="false" android:text="2." android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold" />
-                <TextView android:id="@+id/time_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:text="13:55–14:35" android:textColor="#FFFFFF" android:textSize="10.5sp" />
-                <TextView android:id="@+id/subj_2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" and
+          ROW
+          done
+          cat <<'EOF' >> app/src/main/res/layout/widget_schedule.xml
+            </LinearLayout>
+          </LinearLayout>
+          EOF
+
+          cat <<'EOF' > app/src/main/java/com/lessons/schedule/ScheduleData.java
+          package com.lessons.schedule;
+          import android.content.Context;
+          import android.content.SharedPreferences;
+          import java.util.*;
+
+          public class ScheduleData {
+            private static final String PREFS = "lessons_prefs";
+            public static final int COUNT = 7;
+            private static final String[][] DEFAULTS = {
+              {"13:05","13:45",""},{"13:55","14:35",""},{"14:45","15:25",""},
+              {"15:35","16:15",""},{"16:25","17:05",""},{"17:10","17:50",""},{"17:55","18:35",""}
+            };
+            public static class Lesson {
+              public String start, end, subject;
+              public Lesson(String s, String e, String subj) { start = s; end = e; subject = subj; }
+            }
+            public static class Status {
+              public int activeIndex = -1;
+              public String appHeadline = "";
+              public long nextBoundaryMillis = 0L;
+            }
+            public static List<Lesson> load(Context ctx) {
+              SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+              List<Lesson> list = new ArrayList<>();
+              for (int i = 0; i < COUNT; i++)
+                list.add(new Lesson(sp.getString("start_"+i, DEFAULTS[i][0]), sp.getString("end_"+i, DEFAULTS[i][1]), sp.getString("subj_"+i, DEFAULTS[i][2])));
+              return list;
+            }
+            public static void save(Context ctx, int idx, String s, String e, String subj) {
+              ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putString("start_"+idx, s.trim()).putString("end_"+idx, e.trim()).putString("subj_"+idx, subj.trim()).apply();
+            }
+            public static void reset(Context ctx) { ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply(); }
+            public static int parseMinutes(String hhmm) {
+              if (hhmm == null) return -1;
+              String[] p = hhmm.trim().split(":");
+              if (p.length != 2) return -1;
+              try {
+                int h = Integer.parseInt(p[0].trim()), m = Integer.parseInt(p[1].trim());
+                return (h >= 0 && h <= 23 && m >= 0 && m <= 59) ? (h * 60 + m) : -1;
+              } catch (NumberFormatException e) { return -1; }
+            }
+            private static String fmtSec(int sec) {
+              if (sec < 0) sec = 0;
+              int h = sec / 3600, m = (sec % 3600) / 60, s = sec % 60;
+              return h > 0 ? String.format(Locale.US, "%d ч %02d мин", h, m) : String.format(Locale.US, "%d мин %02d сек", m, s);
+            }
+            public static Status evaluate(List<Lesson> lessons) {
+              Status st = new Status();
+              Calendar now = Calendar.getInstance();
+              int nowSec = now.get(Calendar.HOUR_OF_DAY)*3600 + now.get(Calendar.MINUTE)*60 + now.get(Calendar.SECOND);
+              int[] ss = new int[lessons.size()], es = new int[lessons.size()];
+              int firstS = Integer.MAX_VALUE, firstIdx = -1, lastE = -1;
+              for (int i = 0; i < lessons.size(); i++) {
+                int sMin = parseMinutes(lessons.get(i).start), eMin = parseMinutes(lessons.get(i).end);
+                ss[i] = sMin >= 0 ? sMin * 60 : -1;
+                es[i] = eMin >= 0 ? eMin * 60 : -1;
+                if (ss[i] >= 0 && ss[i] < firstS) { firstS = ss[i]; firstIdx = i; }
+                if (es[i] > lastE) lastE = es[i];
+              }
+              for (int i = 0; i < lessons.size(); i++) {
+                if (ss[i] >= 0 && es[i] > ss[i] && nowSec >= ss[i] && nowSec < es[i]) {
+                  st.activeIndex = i;
+                  st.appHeadline = "Сейчас " + (i + 1) + " урок • осталось " + fmtSec(es[i] - nowSec);
+                  break;
+                }
+              }
+              if (st.activeIndex == -1) {
+                if (firstIdx >= 0 && nowSec < firstS) st.appHeadline = "До 1 урока: " + fmtSec(firstS - nowSec);
+                else if (lastE > 0 && nowSec >= lastE) st.appHeadline = "Уроки на сегодня закончились";
+                else {
+                  int nextIdx = -1, minDiff = Integer.MAX_VALUE;
+                  for (int i = 0; i < lessons.size(); i++)
+                    if (ss[i] > nowSec && (ss[i] - nowSec) < minDiff) { minDiff = ss[i] - nowSec; nextIdx = i; }
+                  st.appHeadline = nextIdx >= 0 ? ("Перемена • " + (nextIdx + 1) + " урок через " + fmtSec(minDiff)) : "Расписание на сегодня";
+                }
+              }
+              int nextB = Integer.MAX_VALUE;
+              for (int i = 0; i < lessons.size(); i++) {
+                if (ss[i] > nowSec && ss[i] < nextB) nextB = ss[i];
+                if (es[i] > nowSec && es[i] < nextB) nextB = es[i];
+              }
+              Calendar t = (Calendar) now.clone();
+              if (nextB != Integer.MAX_VALUE) { t.set(Calendar.HOUR_OF_DAY, nextB/3600); t.set(Calendar.MINUTE, (nextB%3600)/60); t.set(Calendar.SECOND, 1); t.set(Calendar.MILLISECOND, 0); }
+              else if (firstIdx >= 0) { t.add(Calendar.DAY_OF_YEAR, 1); t.set(Calendar.HOUR_OF_DAY, firstS/3600); t.set(Calendar.MINUTE, (firstS%3600)/60); t.set(Calendar.SECOND, 1); t.set(Calendar.MILLISECOND, 0); }
+              else t.add(Calendar.MINUTE, 30);
+              st.nextBoundaryMillis = t.getTimeInMillis();
+              return st;
+            }
+          }
+          EOF
+
+          cat <<'EOF' > app/src/main/java/com/lessons/schedule/ScheduleWidgetProvider.java
+          package com.lessons.schedule;
+          import android.app.AlarmManager;
+          import android.app.PendingIntent;
+          import android.appwidget.AppWidgetManager;
+          import android.appwidget.AppWidgetProvider;
+          import android.content.ComponentName;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.graphics.Color;
+          import android.widget.RemoteViews;
+          import java.util.Calendar;
+          import java.util.List;
+
+          public class ScheduleWidgetProvider extends AppWidgetProvider {
+            public static final String ACTION_REFRESH = "com.lessons.schedule.ACTION_REFRESH";
+            private static final int[] ROWS = {R.id.row_1,R.id.row_2,R.id.row_3,R.id.row_4,R.id.row_5,R.id.row_6,R.id.row_7};
+            private static final int[] NUMS = {R.id.num_1,R.id.num_2,R.id.num_3,R.id.num_4,R.id.num_5,R.id.num_6,R.id.num_7};
+            private static final int[] TIMES = {R.id.time_1,R.id.time_2,R.id.time_3,R.id.time_4,R.id.time_5,R.id.time_6,R.id.time_7};
+            private static final int[] SUBJS = {R.id.subj_1,R.id.subj_2,R.id.subj_3,R.id.subj_4,R.id.subj_5,R.id.subj_6,R.id.subj_7};
+            private static final int[] DOTS = {R.id.dot_1,R.id.dot_2,R.id.dot_3,R.id.dot_4,R.id.dot_5,R.id.dot_6,R.id.dot_7};
+
+            @Override public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
+              List<ScheduleData.Lesson> lessons = ScheduleData.load(ctx);
+              ScheduleData.Status st = ScheduleData.evaluate(lessons);
+              for (int id : ids) updateOne(ctx, mgr, id, lessons, st);
+              scheduleNextAlarm(ctx, st.nextBoundaryMillis);
+            }
+            @Override public void onReceive(Context ctx, Intent intent) {
+              super.onReceive(ctx, intent);
+              if (ACTION_REFRESH.equals(intent.getAction())) updateAllWidgets(ctx);
+            }
+            public static void updateAllWidgets(Context ctx) {
+              AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+              int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, ScheduleWidgetProvider.class));
+              if (ids != null && ids.length > 0) {
+                List<ScheduleData.Lesson> lessons = ScheduleData.load(ctx);
+                ScheduleData.Status st = ScheduleData.evaluate(lessons);
+                for (int id : ids) updateOne(ctx, mgr, id, lessons, st);
+                scheduleNextAlarm(ctx, st.nextBoundaryMillis);
+              }
+            }
+            private static String fmtMin(int sec) { int m = (sec + 59) / 60; return m >= 60 ? ((m/60) + " ч " + (m%60) + " мин") : (m + " мин"); }
+            private static void updateOne(Context ctx, AppWidgetManager mgr, int id, List<ScheduleData.Lesson> lessons, ScheduleData.Status st) {
+              RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_schedule);
+              Calendar now = Calendar.getInstance();
+              int nowSec = now.get(Calendar.HOUR_OF_DAY)*3600 + now.get(Calendar.MINUTE)*60 + now.get(Calendar.SECOND);
+              int nowMin = nowSec / 60;
+              int firstIdx = 0, firstS = Integer.MAX_VALUE, lastE = -1;
+              for (int i = 0; i < lessons.size(); i++) {
+                int sm = ScheduleData.parseMinutes(lessons.get(i).start), em = ScheduleData.parseMinutes(lessons.get(i).end);
+                if (sm >= 0 && sm*60 < firstS) { firstS = sm*60; firstIdx = i; }
+                if (em >= 0 && em*60 > lastE) lastE = em*60;
+              }
+              int focusIdx = firstIdx;
+              String label, bigTime, subText;
+              if (st.activeIndex >= 0) {
+                focusIdx = st.activeIndex;
+                ScheduleData.Lesson cur = lessons.get(focusIdx);
+                label = "СЕЙЧАС УРОК"; bigTime = cur.end;
+                subText = "Конец • ост. " + fmtMin(ScheduleData.parseMinutes(cur.end)*60 - nowSec);
+              } else if (firstS != Integer.MAX_VALUE && nowSec < firstS) {
+                label = "СЛЕДУЮЩИЙ УРОК"; bigTime = lessons.get(focusIdx).start;
+                subText = "Сегодня • через " + fmtMin(firstS - nowSec);
+              } else if (lastE > 0 && nowSec >= lastE) {
+                label = "СЛЕДУЮЩИЙ УРОК"; bigTime = lessons.get(focusIdx).start; subText = "Завтра";
+              } else {
+                int minDiff = Integer.MAX_VALUE;
+                for (int i = 0; i < lessons.size(); i++) {
+                  int sm = ScheduleData.parseMinutes(lessons.get(i).start);
+                  if (sm >= 0 && sm*60 > nowSec && (sm*60 - nowSec) < minDiff) { minDiff = sm*60 - nowSec; focusIdx = i; }
+                }
+                label = "СЛЕДУЮЩИЙ УРОК"; bigTime = lessons.get(focusIdx).start;
+                subText = "Перемена • через " + fmtMin(minDiff);
+              }
+              ScheduleData.Lesson fl = lessons.get(focusIdx);
+              v.setTextViewText(R.id.status_label, label);
+              v.setTextViewText(R.id.left_num, String.valueOf(focusIdx + 1));
+              v.setTextViewText(R.id.left_title, fl.subject.isEmpty() ? (focusIdx + 1) + " урок" : fl.subject);
+              v.setTextViewText(R.id.left_badge, fl.start + "–" + fl.end);
+              v.setTextViewText(R.id.left_big_time, bigTime);
+              v.setTextViewText(R.id.left_sub, subText);
+
+              boolean endedDay = (lastE > 0 && nowSec >= lastE);
+              for (int i = 0; i < ScheduleData.COUNT; i++) {
+                v.setImageViewResource(DOTS[i], i == focusIdx ? R.drawable.dot_active : R.drawable.dot_inactive);
+                ScheduleData.Lesson l = lessons.get(i);
+                v.setTextViewText(NUMS[i], (i + 1) + "."); v.setTextViewText(TIMES[i], l.start + "–" + l.end); v.setTextViewText(SUBJS[i], l.subject);
+                boolean isFocus = (i == focusIdx && !endedDay);
+                int endMin = ScheduleData.parseMinutes(l.end);
+                boolean isDone = !isFocus && endMin >= 0 && nowMin >= endMin;
+                if (isFocus) { v.setInt(ROWS[i], "setBackgroundResource", R.drawable.widget_row_focus); v.setTextColor(NUMS[i], Color.WHITE); v.setTextColor(TIMES[i], Color.WHITE); v.setTextColor(SUBJS[i], Color.WHITE); }
+                else if (isDone) { v.setInt(ROWS[i], "setBackgroundResource", 0); v.setTextColor(NUMS[i], 0x59FFFFFF); v.setTextColor(TIMES[i], 0x59FFFFFF); v.setTextColor(SUBJS[i], 0x59FFFFFF); }
+                else { v.setInt(ROWS[i], "setBackgroundResource", 0); v.setTextColor(NUMS[i], 0xCCFFFFFF); v.setTextColor(TIMES[i], 0xEBFFFFFF); v.setTextColor(SUBJS[i], 0xB3FFFFFF); }
+              }
+              Intent openInt = new Intent(ctx, MainActivity.class);
+              openInt.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+              v.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(ctx, 0, openInt, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+              Intent refInt = new Intent(ctx, ScheduleWidgetProvider.class); refInt.setAction(ACTION_REFRESH);
+              v.setOnClickPendingIntent(R.id.btn_refresh, PendingIntent.getBroadcast(ctx, 1, refInt, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+              mgr.updateAppWidget(id, v);
+            }
+            private static void scheduleNextAlarm(Context ctx, long ms) {
+              if (ms <= 0) return;
+              AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+              if (am == null) return;
+              Intent i = new Intent(ctx, ScheduleWidgetProvider.class); i.setAction(ACTION_REFRESH);
+              am.setAndAllowWhileIdle(AlarmManager.RTC, ms, PendingIntent.getBroadcast(ctx, 2, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+            }
+          }
+          EOF
+
+          cat <<'EOF' > app/src/main/java/com/lessons/schedule/MainActivity.java
+          package com.lessons.schedule;
+          import android.app.*;
+          import android.appwidget.AppWidgetManager;
+          import android.content.ComponentName;
+          import android.graphics.*;
+          import android.graphics.drawable.GradientDrawable;
+          import android.os.*;
+          import android.text.InputType;
+          import android.view.*;
+          import android.widget.*;
+          import java.util.*;
+
+          public class MainActivity extends Activity {
+            private TextView clockView, statusView;
+            private LinearLayout listContainer;
+            private final Handler handler = new Handler(Looper.getMainLooper());
+            private final Runnable ticker = new Runnable() { @Override public void run() { refreshUi(); handler.postDelayed(this, 1000); } };
+
+            @Override protected void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              ScrollView scroll = new ScrollView(this); scroll.setBackgroundColor(0xFF07080C);
+              LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
+              int p = dp(18); root.setPadding(p, p, p, p);
+              if (Build.VERSION.SDK_INT >= 20) {
+                scroll.setOnApplyWindowInsetsListener((v, insets) -> {
+                  int top = insets.getSystemWindowInsetTop(), bot = insets.getSystemWindowInsetBottom();
+                  if (Build.VERSION.SDK_INT >= 30) { Insets sys = insets.getInsets(WindowInsets.Type.systemBars()); top = sys.top; bot = sys.bottom; }
+                  root.setPadding(p, p + top, p, p + bot);
+                  return insets;
+                });
+              }
+              TextView title = new TextView(this); title.setText("Расписание уроков"); title.setTextColor(Color.WHITE); title.setTextSize(24); title.setTypeface(null, Typeface.BOLD);
+              root.addView(title);
+              LinearLayout card = new LinearLayout(this); card.setOrientation(LinearLayout.VERTICAL); card.setBackground(box(0xFF12141C, 0x52FFFFFF, 18)); card.setPadding(dp(16), dp(14), dp(16), dp(14));
+              LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-1, -2); clp.topMargin = dp(14); clp.bottomMargin = dp(16); card.setLayoutParams(clp);
+              clockView = new TextView(this); clockView.setTextColor(0xCCFFFFFF); clockView.setTextSize(14); clockView.setTypeface(null, Typeface.BOLD); card.addView(clockView);
+              statusView = new TextView(this); statusView.setTextColor(Color.WHITE); statusView.setTextSize(17); statusView.setTypeface(null, Typeface.BOLD); statusView.setPadding(0, dp(4), 0, 0); card.addView(statusView);
+              root.addView(card);
+              TextView hint = new TextView(this); hint.setText("Нажми на урок, чтобы изменить время или вписать предмет:"); hint.setTextColor(0x99FFFFFF); hint.setTextSize(13); hint.setPadding(0, 0, 0, dp(8)); root.addView(hint);
+              listContainer = new LinearLayout(this); listContainer.setOrientation(LinearLayout.VERTICAL); root.addView(listContainer);
+              Button pinBtn = new Button(this); pinBtn.setText("Добавить виджет на экран"); pinBtn.setTextColor(Color.WHITE); pinBtn.setBackground(box(0xFF2B3144, 0x73FFFFFF, 14));
+              LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-1, -2); blp.topMargin = dp(14); pinBtn.setLayoutParams(blp); pinBtn.setOnClickListener(v -> requestPinWidget()); root.addView(pinBtn);
+              Button resetBtn = new Button(this); resetBtn.setText("Сбросить время по умолчанию"); resetBtn.setTextColor(0xCCFFFFFF); resetBtn.setBackground(box(0xFF12141C, 0x33FFFFFF, 14));
+              LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-1, -2); rlp.topMargin = dp(10); resetBtn.setLayoutParams(rlp);
+              resetBtn.setOnClickListener(v -> { ScheduleData.reset(this); ScheduleWidgetProvider.updateAllWidgets(this); refreshUi(); Toast.makeText(this, "Расписание сброшено", Toast.LENGTH_SHORT).show(); });
+              root.addView(resetBtn);
+              scroll.addView(root); setContentView(scroll);
+            }
+            @Override protected void onResume() { super.onResume(); ScheduleWidgetProvider.updateAllWidgets(this); handler.post(ticker); }
+            @Override protected void onPause() { super.onPause(); handler.removeCallbacks(ticker); }
+            private void refreshUi() {
+              Calendar now = Calendar.getInstance();
+              clockView.setText(String.format(Locale.US, "Сейчас %02d:%02d:%02d", now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), now.get(Calendar.SECOND)));
+              List<ScheduleData.Lesson> lessons = ScheduleData.load(this);
+              ScheduleData.Status st = ScheduleData.evaluate(lessons);
+              statusView.setText(st.appHeadline);
+              listContainer.removeAllViews();
+              int nowMin = now.get(Calendar.HOUR_OF_DAY)*60 + now.get(Calendar.MINUTE);
+              for (int i = 0; i < lessons.size(); i++) {
+                final int idx = i; ScheduleData.Lesson l = lessons.get(i);
+                boolean isAct = (i == st.activeIndex); int endMin = ScheduleData.parseMinutes(l.end); boolean isDone = !isAct && endMin >= 0 && nowMin >= endMin;
+                LinearLayout row = new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL); row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(dp(14), dp(12), dp(14), dp(12));
+                row.setBackground(isAct ? box(0xFF2B3144, 0x80FFFFFF, 14) : box(0xFF181B26, 0x2EFFFFFF, 14));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.bottomMargin = dp(8); row.setLayoutParams(lp);
+                TextView num = new TextView(this); num.setText((i+1)+"."); num.setWidth(dp(26)); num.setTextSize(16); num.setTypeface(null, Typeface.BOLD); num.setTextColor(isDone ? 0x55FFFFFF : Color.WHITE); row.addView(num);
+                TextView tm = new TextView(this); tm.setText(l.start+" – "+l.end); tm.setTextSize(16); tm.setTypeface(null, isAct ? Typeface.BOLD : Typeface.NORMAL); tm.setTextColor(isDone ? 0x55FFFFFF : Color.WHITE); row.addView(tm);
+                TextView sub = new TextView(this); sub.setText(l.subject.isEmpty() ? "—" : l.subject); sub.setTextSize(14); sub.setGravity(Gravity.END); sub.setTextColor(isDone ? 0x55FFFFFF : 0xB3FFFFFF); sub.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1f)); row.addView(sub);
+                row.setOnClickListener(v -> showEditDialog(idx, l)); listContainer.addView(row);
+              }
+            }
+            private void showEditDialog(int idx, ScheduleData.Lesson l) {
+              LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(dp(20), dp(12), dp(20), dp(4));
+              EditText sEt = new EditText(this); sEt.setHint("Начало (13:05)"); sEt.setText(l.start); sEt.setInputType(InputType.TYPE_CLASS_DATETIME | InputType.TYPE_DATETIME_VARIATION_TIME); box.addView(sEt);
+              EditText eEt = new EditText(this); eEt.setHint("Конец (13:45)"); eEt.setText(l.end); eEt.setInputType(InputType.TYPE_CLASS_DATETIME | InputType.TYPE_DATETIME_VARIATION_TIME); box.addView(eEt);
+              EditText subEt = new EditText(this); subEt.setHint("Предмет (необязательно)"); subEt.setText(l.subject); box.addView(subEt);
+              new AlertDialog.Builder(this).setTitle((idx+1)+" урок").setView(box).setPositiveButton("Сохранить", (d, w) -> {
+                String s = sEt.getText().toString().trim(), e = eEt.getText().toString().trim();
+                if (ScheduleData.parseMinutes(s) < 0 || ScheduleData.parseMinutes(e) < 0) { Toast.makeText(this, "Формат времени: ЧЧ:ММ", Toast.LENGTH_SHORT).show(); return; }
+                ScheduleData.save(this, idx, s, e, subEt.getText().toString()); ScheduleWidgetProvider.updateAllWidgets(this); refreshUi();
+              }).setNegativeButton("Отмена", null).show();
+            }
+            private void requestPinWidget() {
+              if (Build.VERSION.SDK_INT >= 26) {
+                AppWidgetManager awm = getSystemService(AppWidgetManager.class);
+                if (awm != null && awm.isRequestPinAppWidgetSupported()) { awm.requestPinAppWidget(new ComponentName(this, ScheduleWidgetProvider.class), null, null); return; }
+              }
+              Toast.makeText(this, "Зажми пустое место на рабочем столе → Виджеты → Расписание", Toast.LENGTH_LONG).show();
+            }
+            private GradientDrawable box(int fill, int stroke, int r) {
+              GradientDrawable gd = new GradientDrawable(); gd.setColor(fill); gd.setCornerRadius(dp(r)); gd.setStroke(dp(1), stroke); return gd;
+            }
+            private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
+          }
+          EOF
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Build Debug APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          path: app/build/outputs/apk/debug/app-debug.apk
+          archive: false

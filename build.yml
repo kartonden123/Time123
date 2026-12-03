@@ -1,0 +1,366 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GRADLE_OPTS: "-Xmx2048m"
+    steps:
+      - name: Generate project
+        run: |
+          mkdir -p app/src/main/java/com/lessons/schedule app/src/main/res/drawable app/src/main/res/layout app/src/main/res/xml
+
+          cat <<'EOF' > settings.gradle
+          pluginManagement {
+            repositories {
+              google()
+              mavenCentral()
+              gradlePluginPortal()
+            }
+          }
+          dependencyResolutionManagement {
+            repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+            repositories {
+              google()
+              mavenCentral()
+            }
+          }
+          rootProject.name = "LessonSchedule"
+          include ':app'
+          EOF
+
+          cat <<'EOF' > build.gradle
+          plugins {
+            id 'com.android.application' version '8.7.3' apply false
+          }
+          EOF
+
+          cat <<'EOF' > app/build.gradle
+          plugins {
+            id 'com.android.application'
+          }
+          android {
+            namespace 'com.lessons.schedule'
+            compileSdk 35
+            defaultConfig {
+              applicationId "com.lessons.schedule"
+              minSdk 24
+              targetSdk 35
+              versionCode 1
+              versionName "1.0"
+            }
+            buildTypes {
+              release {
+                minifyEnabled false
+              }
+            }
+            compileOptions {
+              sourceCompatibility JavaVersion.VERSION_17
+              targetCompatibility JavaVersion.VERSION_17
+            }
+          }
+          EOF
+
+          cat <<'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <application
+              android:allowBackup="true"
+              android:icon="@drawable/ic_app"
+              android:label="Расписание"
+              android:theme="@android:style/Theme.Material.NoActionBar">
+              <activity android:name=".MainActivity" android:exported="true">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN" />
+                  <category android:name="android.intent.category.LAUNCHER" />
+                </intent-filter>
+              </activity>
+              <receiver android:name=".ScheduleWidgetProvider" android:exported="true">
+                <intent-filter>
+                  <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                  <action android:name="com.lessons.schedule.ACTION_REFRESH" />
+                </intent-filter>
+                <meta-data android:name="android.appwidget.provider" android:resource="@xml/schedule_widget_info" />
+              </receiver>
+            </application>
+          </manifest>
+          EOF
+
+          cat <<'EOF' > app/src/main/res/drawable/ic_app.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+            android:width="108dp" android:height="108dp"
+            android:viewportWidth="24" android:viewportHeight="24">
+            <path android:fillColor="#12141C" android:pathData="M12,2A10,10 0 1,0 22,12A10,10 0 0,0 12,2Z" />
+            <path android:fillColor="#FFFFFF" android:pathData="M12.5,7H11v6l5.25,3.15l0.75,-1.23l-4.5,-2.67Z" />
+          </vector>
+          EOF
+
+          cat <<'EOF' > app/src/main/res/drawable/widget_bg.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+            <item>
+              <shape android:shape="rectangle">
+                <gradient android:angle="315" android:startColor="#80FFFFFF" android:centerColor="#26FFFFFF" android:endColor="#4DFFFFFF" />
+                <corners android:radius="26dp" />
+              </shape>
+            </item>
+            <item android:left="1.5dp" android:top="1.5dp" android:right="1dp" android:bottom="1dp">
+              <shape android:shape="rectangle">
+                <solid android:color="#FF12141C" />
+                <corners android:radius="24.5dp" />
+              </shape>
+            </item>
+          </layer-list>
+          EOF
+
+          cat <<'EOF' > app/src/main/res/drawable/widget_glass_card.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+            <item>
+              <shape android:shape="rectangle">
+                <gradient android:angle="315" android:startColor="#55FFFFFF" android:centerColor="#1CFFFFFF" android:endColor="#38FFFFFF" />
+                <corners android:radius="18dp" />
+              </shape>
+            </item>
+            <item android:left="1dp" android:top="1dp" android:right="1dp" android:bottom="1dp">
+              <shape android:shape="rectangle">
+                <solid android:color="#FF181B26" />
+                <corners android:radius="17dp" />
+              </shape>
+            </item>
+          </layer-list>
+          EOF
+
+          cat <<'EOF' > app/src/main/res/drawable/widget_icon_bg.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+            <item>
+              <shape android:shape="rectangle">
+                <gradient android:angle="315" android:startColor="#66FFFFFF" android:centerColor="#20FFFFFF" android:endColor="#40FFFFFF" />
+                <corners android:radius="14dp" />
+              </shape>
+            </item>
+            <item android:left="1dp" android:top="1dp" android:right="1dp" android:bottom="1dp">
+              <shape android:shape="rectangle">
+                <solid android:color="#FF1F2330" />
+                <corners android:radius="13dp" />
+              </shape>
+            </item>
+          </layer-list>
+          EOF
+
+          cat <<'EOF' > app/src/main/res/drawable/widget_pill_bg.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+            <solid android:color="#FF232838" />
+            <corners android:radius="10dp" />
+            <stroke android:width="1dp" android:color="#40FFFFFF" />
+          </shape>
+          EOF
+
+          cat <<'EOF' > app/src/main/res/drawable/widget_row_focus.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+            <solid android:color="#FF2B3144" />
+            <corners android:radius="7dp" />
+            <stroke android:width="1dp" android:color="#40FFFFFF" />
+          </shape>
+          EOF
+
+          cat <<'EOF' > app/src/main/res/drawable/dot_active.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+            <solid android:color="#FFFFFFFF" />
+          </shape>
+          EOF
+
+          cat <<'EOF' > app/src/main/res/drawable/dot_inactive.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+            <solid android:color="#47FFFFFF" />
+          </shape>
+          EOF
+
+          cat <<'EOF' > app/src/main/res/xml/schedule_widget_info.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+            android:initialLayout="@layout/widget_schedule"
+            android:minWidth="270dp"
+            android:minHeight="155dp"
+            android:minResizeWidth="220dp"
+            android:minResizeHeight="135dp"
+            android:resizeMode="horizontal|vertical"
+            android:targetCellWidth="4"
+            android:targetCellHeight="3"
+            android:updatePeriodMillis="1800000"
+            android:widgetCategory="home_screen" />
+          EOF
+
+          cat <<'EOF' > app/src/main/res/layout/widget_schedule.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+            android:id="@+id/widget_root"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/widget_bg"
+            android:orientation="horizontal"
+            android:padding="12dp">
+            <LinearLayout
+              android:layout_width="0dp"
+              android:layout_height="match_parent"
+              android:layout_weight="1.05"
+              android:orientation="vertical"
+              android:paddingEnd="10dp">
+              <TextView
+                android:id="@+id/status_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.06"
+                android:maxLines="1"
+                android:text="СЛЕДУЮЩИЙ УРОК"
+                android:textColor="#CCFFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+              <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <LinearLayout
+                  android:layout_width="42dp"
+                  android:layout_height="42dp"
+                  android:background="@drawable/widget_icon_bg"
+                  android:gravity="center">
+                  <TextView
+                    android:id="@+id/left_num"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:text="1"
+                    android:textColor="#FFFFFF"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+                </LinearLayout>
+                <LinearLayout
+                  android:layout_width="0dp"
+                  android:layout_height="wrap_content"
+                  android:layout_weight="1"
+                  android:orientation="vertical"
+                  android:paddingStart="9dp">
+                  <TextView
+                    android:id="@+id/left_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:text="1 урок"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+                  <TextView
+                    android:id="@+id/left_badge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/widget_pill_bg"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:paddingStart="7dp"
+                    android:paddingTop="2dp"
+                    android:paddingEnd="7dp"
+                    android:paddingBottom="2dp"
+                    android:text="13:05–13:45"
+                    android:textColor="#FFFFFF"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+                </LinearLayout>
+              </LinearLayout>
+              <TextView
+                android:id="@+id/left_big_time"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="13:05"
+                android:textColor="#FFFFFF"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+              <TextView
+                android:id="@+id/left_sub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="Сегодня"
+                android:textColor="#CCFFFFFF"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+              <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="bottom|center_vertical"
+                android:orientation="horizontal">
+                <ImageView android:id="@+id/dot_1" android:layout_width="6dp" android:layout_height="6dp" android:layout_marginEnd="4dp" android:src="@drawable/dot_active" />
+                <ImageView android:id="@+id/dot_2" android:layout_width="6dp" android:layout_height="6dp" android:layout_marginEnd="4dp" android:src="@drawable/dot_inactive" />
+                <ImageView android:id="@+id/dot_3" android:layout_width="6dp" android:layout_height="6dp" android:layout_marginEnd="4dp" android:src="@drawable/dot_inactive" />
+                <ImageView android:id="@+id/dot_4" android:layout_width="6dp" android:layout_height="6dp" android:layout_marginEnd="4dp" android:src="@drawable/dot_inactive" />
+                <ImageView android:id="@+id/dot_5" android:layout_width="6dp" android:layout_height="6dp" android:layout_marginEnd="4dp" android:src="@drawable/dot_inactive" />
+                <ImageView android:id="@+id/dot_6" android:layout_width="6dp" android:layout_height="6dp" android:layout_marginEnd="4dp" android:src="@drawable/dot_inactive" />
+                <ImageView android:id="@+id/dot_7" android:layout_width="6dp" android:layout_height="6dp" android:src="@drawable/dot_inactive" />
+                <TextView
+                  android:id="@+id/btn_refresh"
+                  android:layout_width="0dp"
+                  android:layout_height="wrap_content"
+                  android:layout_weight="1"
+                  android:gravity="end"
+                  android:includeFontPadding="false"
+                  android:paddingStart="6dp"
+                  android:text="↻"
+                  android:textColor="#B3FFFFFF"
+                  android:textSize="14sp"
+                  android:textStyle="bold" />
+              </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+              android:layout_width="0dp"
+              android:layout_height="match_parent"
+              android:layout_weight="1"
+              android:background="@drawable/widget_glass_card"
+              android:orientation="vertical"
+              android:paddingStart="9dp"
+              android:paddingTop="8dp"
+              android:paddingEnd="9dp"
+              android:paddingBottom="8dp">
+              <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.06"
+                android:text="РАСПИСАНИЕ"
+                android:textColor="#B3FFFFFF"
+                android:textSize="9sp"
+                android:textStyle="bold" />
+              <LinearLayout android:id="@+id/row_1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="5dp" android:paddingEnd="5dp">
+                <TextView android:id="@+id/num_1" android:layout_width="15dp" android:layout_height="wrap_content" android:includeFontPadding="false" android:text="1." android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold" />
+                <TextView android:id="@+id/time_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:text="13:05–13:45" android:textColor="#FFFFFF" android:textSize="10.5sp" />
+                <TextView android:id="@+id/subj_1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:gravity="end" android:includeFontPadding="false" android:maxLines="1" android:paddingStart="4dp" android:text="" android:textColor="#CCFFFFFF" android:textSize="9.5sp" />
+              </LinearLayout>
+              <LinearLayout android:id="@+id/row_2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="5dp" android:paddingEnd="5dp">
+                <TextView android:id="@+id/num_2" android:layout_width="15dp" android:layout_height="wrap_content" android:includeFontPadding="false" android:text="2." android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold" />
+                <TextView android:id="@+id/time_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:text="13:55–14:35" android:textColor="#FFFFFF" android:textSize="10.5sp" />
+                <TextView android:id="@+id/subj_2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" and

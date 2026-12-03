@@ -500,4 +500,40 @@ jobs:
               EditText subEt = new EditText(this); subEt.setHint("Предмет (необязательно)"); subEt.setText(l.subject); box.addView(subEt);
               new AlertDialog.Builder(this).setTitle((idx+1)+" урок").setView(box).setPositiveButton("Сохранить", (d, w) -> {
                 String s = sEt.getText().toString().trim(), e = eEt.getText().toString().trim();
-                if (ScheduleData.parseMinutes(s) < 0 || ScheduleData.parseMinutes(e) < 0) { Toast.makeText(this, "Форм
+                if (ScheduleData.parseMinutes(s) < 0 || ScheduleData.parseMinutes(e) < 0) { Toast.makeText(this, "Формат времени: ЧЧ:ММ", Toast.LENGTH_SHORT).show(); return; }
+                ScheduleData.save(this, idx, s, e, subEt.getText().toString()); ScheduleWidgetProvider.updateAllWidgets(this); refreshUi();
+              }).setNegativeButton("Отмена", null).show();
+            }
+            private void requestPinWidget() {
+              if (Build.VERSION.SDK_INT >= 26) {
+                AppWidgetManager awm = getSystemService(AppWidgetManager.class);
+                if (awm != null && awm.isRequestPinAppWidgetSupported()) { awm.requestPinAppWidget(new ComponentName(this, ScheduleWidgetProvider.class), null, null); return; }
+              }
+              Toast.makeText(this, "Зажми пустое место на рабочем столе → Виджеты → Расписание", Toast.LENGTH_LONG).show();
+            }
+            private GradientDrawable box(int fill, int stroke, int r) {
+              GradientDrawable gd = new GradientDrawable(); gd.setColor(fill); gd.setCornerRadius(dp(r)); gd.setStroke(dp(1), stroke); return gd;
+            }
+            private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
+          }
+          EOF
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Build Debug APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          path: app/build/outputs/apk/debug/app-debug.apk
+          archive: false
